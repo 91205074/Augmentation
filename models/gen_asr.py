@@ -93,27 +93,9 @@ class impAug1(nn.Module):
 				x1 = x 
 				x2 = x * mask + 1e-5
 			elif self.mask_option == 3:
-				noise = make_noise(self.wave_shape,x.shape[0],None,self.args).to(self.device)
-				#torch.save(noise.detach().cpu(),os.path.join(figures_path,'noise.pt'))
-				scale = (torch.mean(x.abs()**2)/(torch.mean(noise.abs()**2) * 10.0**(self.args.target_SNR_dB/10.0)))**0.5
-				noise = noise * mask
-				x1 = x
-				x2 = x +  scale * noise		
-				#torch.save(x2.detach().cpu(),os.path.join(figures_path,'x2.pt'))
+
 			elif self.mask_option == 4:
-				#***********************************************************************************************
-				# # last
-				# # 1, 10, 20 
-				q = self.args.q
-				num_q = np.percentile(mask.cpu().detach().numpy(), q, axis=[1, 2, 3])
-				num_q = torch.from_numpy(np.array(num_q)).to(device=x.device, dtype=torch.float32)
-				for i, mask_i in enumerate(mask):
-					mask[i] = torch.where(mask_i>num_q[i], torch.ones_like(mask_i), torch.zeros_like(mask_i))
-				# #************************************************************************************************
-				noise = make_noise(self.wave_shape,x.shape[0],None,self.args).to(self.device)
-				scale = (torch.mean(x.abs()**2)/(torch.mean(noise.abs()**2) * 10.0**(self.args.target_SNR_dB/10.0)))**0.5
-				x1 = x
-				x2 = x +  scale * noise	
+
 			else:
 				x1 = x
 				x2 = x *(1 + mask)
